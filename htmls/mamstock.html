@@ -1,0 +1,85 @@
+<table style="height: 100%;width: 100%">
+	<tr>
+		<td>
+			<table id="gridTrancate" class="easyui-datagrid" method="get" rownumbers="true"
+			 fitcolums="true" toolbar="#toolTrancate" singleSelect="true" style="height: 100%;width: 100%">
+				<thead>
+					<tr>
+						<th field="Sno" width="90">發票編號</th>
+						<th field="MB001" width="60">品號</th>
+						<th field="MB002" >品名</th>
+						<th field="MB003" width="100">規格</th>
+						<th field="MB004" width="50">包裝</th>
+						<th field="Quty" width="50" align="right">數量</th>
+						<th field="Price" width="50" align="right">單價</th>
+						<th field="Tprice" width="60" align="right">金額</th>
+						<th field="Cdate" width="150">時間</th>
+					</tr>
+				</thead>
+			</table>
+		</td>
+	</tr>
+</table>
+<div id="toolTrancate" style="padding:10px ">
+	品號：<input id="MB001" class="easyui-textbox" width=90>
+	品名：<input id="MB002" class="easyui-textbox" width=90>
+	<a href="javascript:Searchget()" class="easyui-linkbutton" iconcls="icon-search" plain="true">查詢</a>
+	<div>
+		<a href="javascript:DialogLoad('htmls/stockadd.html')" class="easyui-linkbutton" iconcls="icon-search" plain="true">新增</a>
+		<a href="javascript:DialogLoad1()" class="easyui-linkbutton" iconcls="icon-search" plain="true">修改</a>
+		<a href="javascript:Searchget()" class="easyui-linkbutton" iconcls="icon-search" plain="true">匯入</a>
+	</div>
+</div>
+<div id="ddmain" class="easyui-dialog" title="" closed= true
+        data-options="iconCls:'icon-save',resizable:true,modal:true">
+      
+</div>
+<div id="ddmain2" class="easyui-dialog" title="" closed= true
+        data-options="iconCls:'icon-save',resizable:true,modal:true">
+        <div width="600" >DDDD</div>
+      
+</div>
+<script type="text/javascript">
+	var Trancatedata=[]
+	//查詢商品
+    function Searchget() {
+    	const stdate=$('#stdate').textbox('getValue');
+    	const eddate=$('#eddate').textbox('getValue');
+    	const MB001=$('#MB001').textbox('getValue');
+    	const MB002=$('#MB002').textbox('getValue');
+    	$.get("transcateselect",{Stdate:stdate,Eddate:eddate,MB001:MB001,MB002:MB002},function(data){
+			console.log(data)
+			if(data.rows.length>0){
+				$('#Total').textbox('setValue',data.total)
+				$('#Tprice').textbox('setValue',data.price)
+				Trancatedata=data
+				$('#gridTrancate').datagrid('loadData',Trancatedata);
+			} else{	
+				Trancatedata=[]				
+				alert('查無交易紀錄!!!');
+			}												
+		},"json");
+    }
+
+    function DialogLoad1() {
+    	$('#ddmain2').dialog({
+		    title: 'My Dialog',
+		    width: 600,
+		    height: 500,
+		    closed: false,
+		    cache: false,
+		    modal: true
+		})
+    }
+
+    function DialogLoad(url) {
+    	$('#ddmain').dialog({
+		    title: 'My Dialog',
+		    width: 600,
+		    height: 500,
+		    closed: false,
+		    cache: false,
+		    modal: true
+		}).dialog('refresh', url);
+    }
+	</script>

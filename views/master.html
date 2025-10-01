@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <link rel="stylesheet" type="text/css" href="/js/themes/default/easyui.css">
+    <link rel="stylesheet" type="text/css" href="/js/themes/icon.css">
+    <link rel="stylesheet" type="text/css" href="/js/themes/color.css">
+    <script type="text/javascript" src="/js/jquery.min.js"></script>
+    <script type="text/javascript" src="/js/jquery.easyui.min.js"></script>
+    <script type="text/javascript" src="/js/datagrid-cellediting.js"></script>
+    <script type="text/javascript" src="/js/jquery.edatagrid.js"></script>
+    <title></title>
+</head>
+<body>
+<table>
+	<tr>
+		<td valign="top">
+			<div class="easyui-panel" title="主功能" style="height:560px;width: 120px;font-size: 9pt">
+				<div style="margin:10px">
+					<a href="javascript:LoadMain('銷貨')" class="easyui-linkbutton" plain="true">銷貨</a>
+            	</div>
+            	<div style="margin:10px">
+					<a href="javascript:LoadMain('銷貨明細')" class="easyui-linkbutton" plain="true">銷貨明細</a>
+            	</div>
+            	<div style="margin:10px">
+					<a href="javascript:LoadMain('發票主檔')" class="easyui-linkbutton" plain="true">發票主檔</a>
+            	</div>
+                <div style="margin:10px">
+                    <a href="javascript:LoadMain('庫存管理')" class="easyui-linkbutton" plain="true">庫存管理</a>
+                </div>
+			</div>
+		</td>
+        <td valign="top">
+            <div id="main" class="easyui-panel" title="功能頁" style="width: 1000px;height: 100%;font-size: 9pt">
+            </div>
+        </td>
+	</tr>
+</table>
+</body>
+</html>
+<script>
+    $(function(){
+        LoadMain("銷貨")
+    })
+
+    function LoadMain(title){
+        $('#main').panel('setTitle',title);
+        switch(title){
+            case "銷貨" :
+                $('#main').panel('open').panel('refresh','htmls/container.html');
+            break;
+            case "銷貨明細" :
+            $('#main').panel('open').panel('refresh','htmls/Ttranscate.html');
+            break;
+            case "發票主檔" :
+            $('#main').panel('open').panel('refresh','htmls/Mtranscate.html');
+            break;
+            case "庫存管理" :
+            $('#main').panel('open').panel('refresh','htmls/mamstock.html');
+            break;
+        }
+    }
+
+    function Searchget() {
+        var stdate1=$('#st').datebox('getValue');
+        var stdate2=$('#ed').datebox('getValue');
+        var custom=$('#ct').textbox('getValue');
+        $('#gridA0401').datagrid({ url: 'GetA0401'});
+        $('#gridA0401').datagrid('reload',{InvoiceDate1:stdate1,InvoiceDate2:stdate2,Identifier:custom});
+    }
+</script>

@@ -1,0 +1,327 @@
+<table style="height: 100%;width: 100%">
+	<tr>
+		<td>
+			<table id="gridA0401" class="easyui-datagrid" method="get" url="container" rownumbers="true"
+			 fitcolums="true" toolbar="#toolA0401" singleSelect="true" style="height: 100%;width: 100%">
+				<thead>
+					<tr>
+						<th field="MB001" width="60">品號</th>
+						<th field="MB002" >品名</th>
+						<th field="MB003" width="100">規格</th>
+						<th field="MB051" width="60" align="right">售價</th>
+						<th field="MB064" width="60" align="right">存量</th>
+					</tr>
+				</thead>
+			</table>
+		</td>
+		<td>
+			<table id="gridsale" class="easyui-datagrid" rownumbers="true"
+			 fitcolums="true" singleSelect=true toolbar="#toolsale" style="height: 100%;width: 100%">
+				<thead>
+					<tr>
+						<th field="MB002">品名</th>	
+						<th field="MB064" width="50" editor="text" align="right">數量</th>					
+						<th field="MB051" width="50" align="right">單價</th>						
+						<th field="MB065" width="60" align="right">金額</th>
+					</tr>
+				</thead>
+			</table>			
+		</td>
+	</tr>
+</table>
+<div id="toolA0401" style="padding:10px ">
+	品號：<input id="MB001" class="easyui-textbox" width=90>
+	品名：<input id="MB002" class="easyui-textbox" width=90>
+	<a href="javascript:Searchget()" class="easyui-linkbutton" iconcls="icon-search" plain="true">查詢</a>
+</div>
+<div id="toolsale" style="padding:10px">
+	<a href="javascript:SalelOrder()" class="easyui-linkbutton" iconcls="icon-edit" plain="true">發票開立</a>
+	<a href="javascript:CleanOrder()" class="easyui-linkbutton" iconcls="icon-cancel" plain="true">取消交易</a>
+	<a href="javascript:Destroysend()" class="easyui-linkbutton" iconcls="icon-cut" plain="true">發票作廢</a>
+	<div style="text-align: right;">合計金額：<input id="TPrices" class="easyui-numberbox" value=0 readonly width=90 style="text-align: right;"></div>		
+</div>
+<div id="dd" class="easyui-dialog" title="發票作廢" closed= true
+        data-options="iconCls:'icon-save',resizable:true,modal:true">
+    <table id="griddestory" class="easyui-datagrid" rownumbers="true"
+	 fitcolums="true" singleSelect=true  toolbar="#tooldestory" style="width:440px;height:500px;">
+		<thead>
+			<tr>
+				<th field="MB002">品名</th>	
+				<th field="MB064" width="50" align="right">數量</th>					
+				<th field="MB051" width="50" align="right">單價</th>						
+				<th field="MB065" width="60" align="right">金額</th>
+			</tr>
+		</thead>
+	</table>			  
+</div>
+<div id="tooldestory">
+	<div>
+		發票編號：<input id="DCode" class="easyui-textbox" value=0 readonly width=90 style="text-align: right;">
+		合計金額：<input id="DPrices" class="easyui-numberbox" value=0 readonly width=90 style="text-align: right;">
+		<a href="javascript:DestroyCode()" class="easyui-linkbutton" iconcls="icon-ok" plain="true">作廢</a>
+	</div>	
+</div>
+<script type="text/javascript">
+    	//購物結帳清單
+    	var saledata={"sno":'',"total":0,"rows":[
+		]};
+
+		var destorydata={"total":0,"rows":[
+		]};
+
+	    $.fn.datebox.defaults.formatter = function(date) {
+	        var y = date.getFullYear();
+	        var m = date.getMonth() + 1;
+	        var d = date.getDate();
+	        return y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
+	    };
+	    //
+	    $.fn.datebox.defaults.parser = function(s) {
+	        if (s) {
+	            var a = s.split('-');
+	            var d = new Date(parseInt(a[0]), parseInt(a[1]) - 1, parseInt(a[2]));
+	            return d;
+	            } else {
+	            return new Date();
+	        }
+	    };
+	    
+	    
+	    //購物結帳清單
+	    $('#gridsale').datagrid({
+	    	data:saledata,
+	    	onEndEdit:function(index,row,changes){
+	    		row.MB065=row.MB064*row.MB051
+	    		$('#TPrices').numberbox('setValue',ReAccout())
+	    		console.log(index)
+	    		console.log(row)
+	    		console.log(changes)
+	    	}
+		}).datagrid('enableCellEditing').datagrid('gotoCell', {
+				index: 1,
+				field: 'MB064'
+		});
+
+		$('#griddestory').datagrid({
+	    	data:destorydata
+		});
+
+		//選取商品輸入數量
+	    $('#gridA0401').datagrid({
+	    	onDblClickRow:function(index,row)
+	    	{
+	    		if(row.MB064>0){
+		    		$.messager.prompt('購買量', '輸入數量:', function(r){
+						if ($.isNumeric(r) && r>0){
+							const price=parseInt(r)*row.MB051
+							const tprice=parseInt($('#TPrices').numberbox('getValue'))+parseInt(price);
+							saledata.rows.push({'MB001':row.MB001,'MB002':row.MB002,'MB051':row.MB051,'MB064':parseInt(r),'MB065':price})
+							$('#TPrices').numberbox('setValue',tprice);
+							console.log(saledata)
+							$('#gridsale').datagrid('loadData',saledata)
+						}
+					});
+		    	}
+		    	else
+		    	{
+					alert('無庫存數量!!!');
+				}
+		    }
+		});
+
+	    //查詢商品
+	    function Searchget() {
+	    	var MB001=$('#MB001').textbox('getValue');
+	    	var MB002=$('#MB002').textbox('getValue');
+	    	if(MB001 !='' || MB002 !=''){
+		    	$('#gridA0401').datagrid({ url: 'productfilter' });
+		    	$('#gridA0401').datagrid('reload',{MB001:MB001,MB002:MB002});
+		    } else{
+		    	alert('輸入查詢條件???');
+		    } 		        
+	    }
+	   
+		//取消購物	   
+	    function CleanOrder() {
+	    	saledata={"sno":'',"total":0,"rows":[
+			]};
+			$('#gridsale').datagrid('loadData',saledata);
+			$('#TPrices').numberbox('setValue',0);
+        }
+
+        //購物結帳輸入發票
+        function SalelOrder() {
+	    	if(saledata.rows.length>0 && $('#TPrices').numberbox('getValue')>0){
+	    		$.messager.prompt('發票開立','輸入發票號碼('+$('#TPrices').numberbox('getValue')+')', function(r){
+					if (r.length==10){
+        				$.messager.confirm({
+							title: '發票開立確認',
+							msg: '發票:['+r+']完成開立???',
+							fn: function(r1){
+								if (r1){
+									//寫入資料庫
+									SendInvoice(r);
+									//CleanOrder();
+								}
+							}
+						});
+        			}else{
+        				alert('輸入發票號碼錯誤!!!');
+        			}
+				});
+	    	}
+			
+        }
+        function SendInvoice(sno){
+        	saledata.sno=sno;
+			saledata.total=saledata.rows.length;
+			$.ajax({
+			    url: "insertinvoice", // The URL of the server endpoint
+			    type: "POST", // The HTTP method
+			    contentType: "application/json", // Specifies that the data being sent is JSON
+			    data: JSON.stringify(saledata), // Converts the JavaScript object to a JSON string
+			    success: function(response) {
+			        console.log("Success:", response);
+			        CleanOrder();
+			    },
+			    error: function(xhr, status, error) {
+			        console.error("Error:", error);
+			    }
+			});
+        }
+
+        //刪除購物商品項目	   
+	    function DelOrderItem(index) {
+	    	const val=$('#TPrices').numberbox('getValue')-saledata.rows[index].MB065;
+	    	$('#TPrices').numberbox('setValue',val);
+	    	saledata.rows.splice(index,1);
+			$('#gridsale').datagrid('loadData',saledata);
+        }
+
+        //重算金額
+        function ReAccout(){
+        	let cost=0;
+        	for(let i=0;i<saledata.rows.length;i++){
+        		cost+=saledata.rows[i].MB065;
+        	}
+        	return cost;
+        }
+
+        function Display(){
+        	console.log(saledata)
+        }
+
+        function Destroysend() {
+	        $.messager.prompt('發票作廢','輸入作廢發票號碼:', function(r){
+				if (r.length==10){
+					$.post("destroylist",{Sno:r},function(data){
+						console.log(data)
+						if(data.rows && data.rows.length>0){
+							$('#griddestory').datagrid('loadData',data);
+							$('#DCode').textbox('setValue',r);	
+							$('#DPrices').numberbox('setValue',data.rows[0].Tprice);
+							$('#dd').dialog('open')
+						} else{					
+							alert('查無交易紀錄!!!');
+						}												
+					},"json");
+				} else{
+					alert('輸入發票號碼錯誤!!!');
+				}
+			});
+        }
+
+        //發票作廢
+        function DestroyCode(){
+        	if ($('#DCode').textbox('getValue').length==10){
+				$.post("destroycode",{Sno:$('#DCode').textbox('getValue')},function(data){
+					console.log(data)
+					if(data.msg.length>0){
+						$('#griddestory').datagrid('loadData',{"total":0,"rows":[]});
+						$('#DCode').textbox('setValue','');	
+						$('#DPrices').numberbox('setValue',0);
+						$('#dd').dialog('close')
+					} else{					
+						alert('查無交易紀錄!!!');
+					}												
+				},"json");
+			} else{
+				alert('輸入發票號碼錯誤!!!');
+			}
+        }
+
+	    function Destroysend1() {
+	        var rows=$('#gridA0401').datagrid('getSelections');
+	        var counts=rows.length;
+	        if(counts>0){
+	        	if(counts>1) alert('發票作廢僅可選單一筆資料!!!');
+	        	else{
+	        		if(rows[0].InvoiceState!='1'){
+		        		var tmp=rows[0].InvoiceNumber;
+						$.messager.prompt(tmp,'作廢原因:', function(r){
+							if (r){
+		        				var invoiceid =tmp;
+		        				var cancelReason =r;
+		        				$.messager.confirm({
+									title: '發票作廢資料傳送',
+									msg: '發票作廢['+tmp+']確認傳送???',
+									fn: function(r1){
+										if (r1){
+											$.post('SendA0501',{invoiceid:invoiceid,cancelReason:cancelReason},function(result){
+												alert(result);
+											});
+										}
+									}
+								});
+		        			} else{
+		        				alert('輸入作廢原因!!!');
+		        			}
+						});
+		        	} else{
+		        		alert('發票未上傳無法作廢!!!.');
+		        	}
+	        	}
+	        }
+        	//alert($('#baddl').panel('options').title);
+        }
+
+	    function PDFsend() {
+	    	var msg='',row='';
+	        var rows=$('#gridA0401').datagrid('getSelections');
+	        if(rows){
+	        	var counts=0;
+	        	for(var i=0;i<rows.length;i++){
+	        		counts++;
+	        		if(row !=''){
+	        			row+=',';
+	        		}
+	        		row +=rows[i].InvoiceNumber;
+	        	}
+	        	$.messager.confirm({
+					title: '發票轉PDF檔',
+					msg: '傳送筆數['+counts+']確認傳送???',
+					fn: function(r){
+						if (r){
+							window.open('ExportPdf?invoid='+row);
+						}
+					}
+				});
+	        }
+	    }
+	    function PrintA0401(InvoiceNumber){
+	    	$.post('PrintA0401',{invoice:InvoiceNumber},function(data){
+	    		$('#printlist').html(data);
+	    	});
+	    }
+	    function printdata(){
+    		$('#printlist').jqprint({
+			debug: false,
+			importCSS: true,
+			printContainer: true,
+			operaSupport: false
+			});
+		}
+		function lightcoge(value,row,index){
+			return '<div><img src="/js/'+row.InvoiceState+'.png" alt=""></div>';
+		}
+	</script>

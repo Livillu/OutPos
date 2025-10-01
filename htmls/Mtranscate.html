@@ -1,0 +1,70 @@
+<table style="height: 100%;width: 100%">
+	<tr>
+		<td>
+			<table id="gridTrancate" class="easyui-datagrid" method="get" rownumbers="true"
+			 fitcolums="true" toolbar="#toolTrancate" singleSelect="true" style="height: 100%;width: 100%">
+				<thead>
+					<tr>
+						<th field="Sno" width="90">發票編號</th>
+						<th field="Price" width="70" align="right">金額</th>						
+						<th field="Cdate" width="150">時間</th>
+					</tr>
+				</thead>
+			</table>
+		</td>
+	</tr>
+</table>
+<div id="toolTrancate" style="padding:10px ">
+	<table><tr>
+		<td>
+			<input id="stdate" type="text" class="easyui-datebox" width="120" required="required">至
+			<input id="eddate" type="text" class="easyui-datebox" width="120" required="required">
+			<input id="cc" class="easyui-combobox" data-options="
+			valueField: 'label',
+			textField: 'value',
+			data: [{
+			    value: '一般',
+			    label: '1',
+			    selected:true
+			},{
+			    value: '作廢',
+			    label: '0'
+			},{
+			    value: '全部',
+			    label: '9'
+			}]" width="80">
+			<a href="javascript:Searchget()" class="easyui-linkbutton" iconcls="icon-search" plain="true">查詢</a>
+		</td>
+		<td width="200"></td>
+		<td>
+			<div style="text-align: right;">
+				筆數：<input id="Total" class="easyui-textbox" readonly style="text-align: right;" width=50>
+				總金額：<input id="Tprice" class="easyui-textbox" readonly style="text-align: right;" width=90>
+			</div>
+		</td>
+	</tr></table>
+</div>
+<script type="text/javascript">
+	var Invoicedata=[]
+	$('#cc').combobox({
+	    
+	});
+	//查詢商品
+    function Searchget() {
+    	const status=$('#cc').combobox('getValue');
+    	const stdate=$('#stdate').textbox('getValue');
+    	const eddate=$('#eddate').textbox('getValue');
+    	$.get("invoiceselect",{Stdate:stdate,Eddate:eddate,Type:status},function(data){
+			console.log(data)
+			if(data.rows && data.rows.length>0){
+				$('#Total').textbox('setValue',data.total)
+				$('#Tprice').textbox('setValue',data.price)
+				Invoicedata=data
+			} else{	
+				Invoicedata=[]				
+				alert('查無交易紀錄!!!');
+			}
+			$('#gridTrancate').datagrid('loadData',Invoicedata);												
+		},"json");
+    }
+	</script>
